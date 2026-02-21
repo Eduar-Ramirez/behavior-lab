@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0c12">
+<title>MDI · Métodos de Investigación · Miguel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,400&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════ */
+:root {
+  --bg:       #0a0c12;
+  --s1:       #10131c;
+  --s2:       #161b27;
+  --s3:       #1d2435;
+  --border:   #242c3f;
+  --border2:  #2e3a52;
+  --text:     #dde4f5;
+  --muted:    #6b7a99;
+  --faint:    #2e3a52;
+  --radius:   14px;
+  --radius-sm: 9px;
+
+  /* Design palette */
+  --c-obs:   #5eead4;
+  --c-enc:   #7dd3fc;
+  --c-expg:  #f472b6;
+  --c-expm:  #facc15;
+  --c-fact:  #fb923c;
+  --c-caso:  #c084fc;
+  --c-cuasi: #4ade80;
+  --c-epf:   #e879f9;
+  --c-cual:  #38bdf8;
+  --c-meta:  #f87171;
+  --c-accent:#a5b4fc;
+
+  /* Layout */
+  --sidebar-w: 220px;
+  --nav-h: 64px;  /* mobile bottom nav */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Geist', sans-serif;
+  font-weight: 400;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══════════════════════════════════════
+   LAYOUT SHELL
+══════════════════════════════════════ */
+.shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+/* ── Sidebar (desktop) ── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--s1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  overflow-y: auto;
+}
+
+.sidebar-logo {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-badge {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--c-accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.logo-title {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.logo-title em {
+  font-style: italic;
+  color: var(--c-accent);
+}
+
+.logo-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: 'Geist Mono', monospace;
+}
+
+.sidebar-nav {
+  padding: 12px 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all .18s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  letter-spacing: 0.2px;
+}
+
+.nav-item:hover { color: var(--text); background: var(--s2); }
+.nav-item.active { color: var(--c-accent); background: rgba(165,180,252,.1); }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.nav-section-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 10px 12px 4px;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #a5b4fc);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.user-info { font-size: 11px; }
+.user-name { font-weight: 600; color: var(--text); }
+.user-sub { color: var(--muted); margin-top: 1px; }
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Mobile bottom nav ── */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: rgba(10,12,18,.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--border);
+  z-index: 200;
+  padding-bottom: var(--safe-bottom);
+  display: none;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0;
+}
+
+.mob-nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 9px;
+  font-family: 'Geist', sans-serif;
+  letter-spacing: 0.3px;
+  transition: color .15s;
+}
+
+.mob-nav-btn .mob-icon { font-size: 20px; line-height: 1; }
+.mob-nav-btn.active { color: var(--c-accent); }
+
+/* ── Sections ── */
+.section {
+  display: none;
+  padding: 28px 28px 100px;
+  animation: fadeIn .25s ease;
+  flex: 1;
+}
+
+.section.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Section header ── */
+.sec-head {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sec-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sec-title em { font-style: italic; color: var(--c-accent); }
+.sec-desc { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: 'Geist Mono', monospace; letter-spacing: 0.3px; }
+
+/* ══════════════════════════════════════
+   MAPA CONCEPTUAL
+══════════════════════════════════════ */
+.map-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.map-branch-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: 'Geist Mono', monospace;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.branch-cuant { color: var(--c-expm); background: rgba(250,204,21,.06); border: 1px solid rgba(250,204,21,.2); }
+.branch-cual  { color: var(--c-cual); background: rgba(56,189,248,.06); border: 1px solid rgba(56,189,248,.2); }
+
+.map-cat-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 0 4px 7px;
+  border-bottom: 1px solid var(--border);
+  margin: 16px 0 8px;
+}
+
+.map-cat-label:first-of-type { margin-top: 0; }
+
+/* Design card */
+.dc {
+  position: relative;
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all .2s cubic-bezier(.4,0,.2,1);
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+
+.dc::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--dc-color, var(--c-accent));
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.dc:hover::after, .dc.open::after { opacity: 1; }
+.dc:hover { border-color: var(--dc-color, var(--c-accent)); background: var(--s2); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,0,0,.3); }
+.dc.open  { border-color: var(--dc-color, var(--c-accent)); background: var(--s2); }
+
+.dc-row { display: flex; align-items: center; gap: 9px; }
+.dc-tema { font-family: 'Geist Mono', monospace; font-size: 9px; color: var(--dc-color, var(--c-accent)); opacity: .6; min-width: 32px; }
+.dc-icon { font-size: 15px; }
+.dc-title { font-size: 13px; font-weight: 600; flex: 1; line-height: 1.3; }
+.dc-tag {
+  font-size: 9px; font-family: 'Geist Mono', monospace;
+  padding: 2px 7px; border-radius: 100px;
+  border: 1px solid var(--dc-color, var(--c-accent));
+  color: var(--dc-color, var(--c-accent)); opacity: .6;
+  white-space: nowrap; flex-shrink: 0;
+}
+
+.dc-sub { font-size: 11px; color: var(--muted); margin-top: 4px; margin-left: 56px; line-height: 1.5; }
+
+/* Expanded */
+.dc-body { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.dc.open .dc-body { display: block; }
+
+.exp-lbl {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dc-color, var(--c-accent)); opacity: .75;
+  margin: 12px 0 5px;
+}
+.exp-lbl:first-child { margin-top: 0; }
+
+.exp-txt { font-size: 12px; line-height: 1.75; color: #a8b4cc; }
+
+.exp-example {
+  background: rgba(255,255,255,.03);
+  border-left: 2px solid var(--dc-color, var(--c-accent));
+  border-radius: 0 7px 7px 0;
+  padding: 10px 12px;
+  font-size: 12px; color: var(--muted); font-style: italic; line-height: 1.6;
+}
+
+.exp-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.exp-pro {
+  padding: 7px 9px; border-radius: 7px; font-size: 11px;
+  background: rgba(74,222,128,.07); border: 1px solid rgba(74,222,128,.2); color: #4ade80; line-height: 1.5;
+}
+.exp-con {
+  padding: 7px 9px; border-radius: 7px; font-size: 11px;
+  background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.2); color: #f87171; line-height: 1.5;
+}
+
+.exp-kws { display: flex; flex-wrap: wrap; gap: 5px; }
+.exp-kw {
+  font-family: 'Geist Mono', monospace; font-size: 10px;
+  padding: 2px 8px; border-radius: 100px;
+  border: 1px solid var(--dc-color, var(--c-accent));
+  color: var(--dc-color, var(--c-accent)); opacity: .6;
+}
+
+/* ══════════════════════════════════════
+   ÁRBOL DE DECISIÓN
+══════════════════════════════════════ */
+.tree-wrap {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 720px;
+}
+
+.tree-bc {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  margin-bottom: 16px; min-height: 20px;
+}
+
+.crumb {
+  font-family: 'Geist Mono', monospace; font-size: 10px;
+  color: var(--muted); display: flex; align-items: center; gap: 4px;
+}
+.crumb::after { content: '›'; color: var(--faint); margin-left: 4px; }
+.crumb:last-child::after { display: none; }
+
+.tree-qbox {
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 18px 20px; margin-bottom: 16px;
+}
+
+.tree-qlabel {
+  font-family: 'Geist Mono', monospace; font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--c-accent); margin-bottom: 8px;
+}
+
+.tree-qtext {
+  font-family: 'Fraunces', serif; font-size: clamp(16px, 2.5vw, 20px); line-height: 1.35;
+}
+
+.tree-opts { display: flex; flex-direction: column; gap: 8px; }
+
+.tree-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 13px; font-family: 'Geist', sans-serif;
+  color: var(--text); text-align: left; transition: all .18s;
+}
+
+.tree-opt:hover { border-color: var(--c-accent); background: var(--s2); transform: translateX(4px); }
+.tree-opt-icon { font-size: 20px; flex-shrink: 0; }
+.tree-opt-text { flex: 1; line-height: 1.4; }
+.tree-opt-arr { color: var(--faint); }
+
+.tree-result-box {
+  display: none; border-radius: var(--radius); padding: 20px 22px;
+  border: 2px solid var(--res-color, var(--c-accent));
+  background: rgba(255,255,255,.02); animation: slideUp .3s ease;
+}
+.tree-result-box.show { display: block; }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.res-tag { font-family: 'Geist Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--res-color, var(--c-accent)); margin-bottom: 6px; }
+.res-name { font-family: 'Fraunces', serif; font-size: 26px; color: var(--res-color, var(--c-accent)); margin-bottom: 8px; }
+.res-why { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+.tree-btn {
+  padding: 8px 16px; background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--muted); font-family: 'Geist', sans-serif;
+  font-size: 11px; cursor: pointer; transition: all .18s; margin-right: 8px; margin-top: 14px;
+}
+.tree-btn:hover { border-color: var(--c-accent); color: var(--text); }
+
+/* ══════════════════════════════════════
+   TABLA COMPARATIVA
+══════════════════════════════════════ */
+.table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+
+table.comp {
+  width: 100%; border-collapse: collapse; font-size: 12px;
+  min-width: 700px;
+}
+
+table.comp th {
+  padding: 12px 14px; text-align: left;
+  font-family: 'Geist Mono', monospace; font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+  background: var(--s1); white-space: nowrap;
+}
+
+table.comp td {
+  padding: 11px 14px; border-bottom: 1px solid var(--border);
+  vertical-align: middle; color: #a0aabf; line-height: 1.5;
+}
+
+table.comp tr:last-child td { border-bottom: none; }
+table.comp tr:hover td { background: rgba(255,255,255,.02); }
+table.comp td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+
+.c-dot-row { display: flex; align-items: center; gap: 7px; }
+.c-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 100px;
+  font-family: 'Geist Mono', monospace; font-size: 9px;
+}
+.b-yes  { background: rgba(74,222,128,.1); color: #4ade80; border: 1px solid rgba(74,222,128,.25); }
+.b-no   { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.2); }
+.b-mid  { background: rgba(250,204,21,.08); color: var(--c-expm); border: 1px solid rgba(250,204,21,.2); }
+
+/* ══════════════════════════════════════
+   FLASHCARDS
+══════════════════════════════════════ */
+.fc-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }
+
+.fc-filter-btn {
+  padding: 7px 14px; background: var(--s1); border: 1px solid var(--border);
+  border-radius: 100px; color: var(--muted);
+  font-family: 'Geist Mono', monospace; font-size: 10px; cursor: pointer; transition: all .18s;
+}
+.fc-filter-btn:hover, .fc-filter-btn.on {
+  border-color: var(--c-accent); color: var(--c-accent); background: rgba(165,180,252,.08);
+}
+
+.fc-stage { perspective: 1200px; max-width: 580px; margin: 0 auto; }
+
+.fc-inner {
+  position: relative; height: 260px;
+  transform-style: preserve-3d;
+  transition: transform .5s cubic-bezier(.4,.2,.2,1);
+  cursor: pointer;
+}
+
+.fc-inner.flip { transform: rotateY(180deg); }
+
+.fc-face {
+  position: absolute; inset: 0;
+  border-radius: var(--radius); padding: 28px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+
+.fc-front { background: var(--s2); border: 1px solid var(--border2); }
+.fc-back  { background: var(--s3); border: 1px solid var(--border2); transform: rotateY(180deg); }
+
+.fc-cat { font-family: 'Geist Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+.fc-q   { font-family: 'Fraunces', serif; font-size: clamp(17px, 2.5vw, 21px); line-height: 1.35; }
+.fc-hint{ font-size: 11px; color: var(--faint); font-family: 'Geist Mono', monospace; margin-top: 14px; }
+.fc-ans { font-size: 13px; line-height: 1.7; color: #b0bed8; }
+.fc-ans strong { color: var(--text); }
+
+.fc-pbar { height: 2px; background: var(--border); border-radius: 1px; max-width: 580px; margin: 14px auto 0; }
+.fc-pfill { height: 100%; background: linear-gradient(90deg, #6366f1, var(--c-accent)); border-radius: 1px; transition: width .3s; }
+
+.fc-nav {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; margin-top: 16px;
+}
+
+.fc-btn {
+  padding: 10px 20px; background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 10px; color: var(--text); font-family: 'Geist', sans-serif;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .18s;
+  min-width: 44px; min-height: 44px;
+}
+.fc-btn:hover { background: var(--s3); border-color: var(--c-accent); }
+
+.fc-ctr { font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted); min-width: 56px; text-align: center; }
+
+.fc-marks { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+
+.fc-mark {
+  padding: 8px 18px; border-radius: 8px; border: none;
+  font-family: 'Geist', sans-serif; font-size: 11px; font-weight: 600;
+  cursor: pointer; transition: all .2s;
+  opacity: 0; pointer-events: none; transform: translateY(6px);
+  min-height: 40px;
+}
+.fc-mark.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.fc-knew  { background: rgba(74,222,128,.12); color: #4ade80; border: 1px solid rgba(74,222,128,.3); }
+.fc-rep   { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.25); }
+
+/* ══════════════════════════════════════
+   QUIZ
+══════════════════════════════════════ */
+.quiz-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; align-items: center; }
+
+.quiz-stat {
+  padding: 8px 14px; background: var(--s1); border: 1px solid var(--border);
+  border-radius: 8px; font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted);
+}
+.quiz-stat strong { color: var(--text); }
+
+.quiz-start {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #6366f1, var(--c-accent));
+  border: none; border-radius: 10px; color: white;
+  font-family: 'Geist', sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.5px;
+  box-shadow: 0 4px 20px rgba(99,102,241,.3); transition: all .2s;
+  min-height: 44px;
+}
+.quiz-start:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,.4); }
+
+.quiz-area { display: none; max-width: 680px; }
+.quiz-area.on { display: block; }
+
+.quiz-qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.quiz-qnum { font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--c-accent); text-transform: uppercase; }
+
+.quiz-qtext {
+  font-family: 'Fraunces', serif; font-size: clamp(17px, 2.5vw, 20px);
+  line-height: 1.4; padding: 18px 22px;
+  background: var(--s1); border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+
+.quiz-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
+  font-family: 'Geist', sans-serif; color: var(--text); text-align: left;
+  transition: all .18s; min-height: 52px;
+}
+.quiz-opt:hover:not(.locked) { border-color: var(--c-accent); background: var(--s2); }
+.quiz-opt.ok   { border-color: #4ade80; background: rgba(74,222,128,.08); color: #4ade80; }
+.quiz-opt.fail { border-color: #f87171; background: rgba(248,113,113,.08); color: #f87171; }
+.quiz-opt.locked { cursor: default; }
+
+.opt-l {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Geist Mono', monospace; font-size: 11px; color: var(--muted);
+  flex-shrink: 0;
+}
+.quiz-opt.ok   .opt-l { border-color: #4ade80; color: #4ade80; background: rgba(74,222,128,.1); }
+.quiz-opt.fail .opt-l { border-color: #f87171; color: #f87171; }
+
+.quiz-fb {
+  display: none; margin-top: 12px; padding: 14px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.6; animation: slideUp .25s ease;
+}
+.quiz-fb.on { display: block; }
+.quiz-fb.ok   { background: rgba(74,222,128,.07); border: 1px solid rgba(74,222,128,.2); color: #4ade80; }
+.quiz-fb.fail { background: rgba(248,113,113,.07); border: 1px solid rgba(248,113,113,.2); color: #f87171; }
+.quiz-fb span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+.quiz-next {
+  display: none; margin-top: 14px;
+  padding: 12px 24px; background: var(--s2);
+  border: 1px solid var(--border2); border-radius: 10px;
+  color: var(--text); font-family: 'Geist', sans-serif;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .18s;
+  min-height: 44px;
+}
+.quiz-next.on { display: inline-flex; align-items: center; }
+.quiz-next:hover { border-color: var(--c-accent); color: var(--c-accent); }
+
+.quiz-result {
+  display: none; text-align: center;
+  padding: 40px 20px; background: var(--s1);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  animation: slideUp .4s ease;
+}
+.quiz-result.on { display: block; }
+
+.res-score {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(52px, 10vw, 80px); line-height: 1; margin-bottom: 6px;
+}
+.res-lbl { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+.res-break { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.rb { padding: 10px 16px; background: var(--s2); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-family: 'Geist Mono', monospace; color: var(--muted); }
+.rb strong { display: block; font-size: 20px; color: var(--text); margin-bottom: 2px; }
+
+/* ══════════════════════════════════════
+   COMPARADOR
+══════════════════════════════════════ */
+.comp-wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; max-width: 860px; align-items: start; }
+.comp-panel { background: var(--s1); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.comp-sel-lbl { font-family: 'Geist Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.comp-sel {
+  width: 100%; padding: 10px 12px;
+  background: var(--s2); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text);
+  font-family: 'Geist', sans-serif; font-size: 13px; outline: none;
+}
+.comp-sel:focus { border-color: var(--c-accent); }
+
+.comp-display { margin-top: 16px; min-height: 200px; }
+.comp-display h3 { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 14px; }
+.comp-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.comp-row:last-child { border-bottom: none; }
+.comp-rlbl { color: var(--faint); font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 1px; }
+.comp-rval { color: var(--text); text-align: right; max-width: 55%; }
+
+.vs-center { display: flex; align-items: center; justify-content: center; padding-top: 48px; }
+.vs-badge {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--s2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fraunces', serif; font-style: italic; font-size: 16px; color: var(--muted);
+}
+
+/* ══════════════════════════════════════
+   GLOSARIO
+══════════════════════════════════════ */
+.gloss-search-wrap { position: relative; max-width: 420px; margin-bottom: 20px; }
+.gloss-search {
+  width: 100%; padding: 12px 14px 12px 40px;
+  background: var(--s1); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: 'Geist', sans-serif; font-size: 13px; outline: none; transition: border-color .2s;
+}
+.gloss-search:focus { border-color: var(--c-accent); }
+.gloss-search::placeholder { color: var(--faint); }
+.gloss-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+
+.gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+
+.gloss-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 13px 15px; transition: all .18s;
+}
+.gloss-card:hover { border-color: var(--border2); background: var(--s2); }
+
+.gloss-term { font-weight: 600; font-size: 14px; margin-bottom: 3px; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.gloss-en { font-family: 'Geist Mono', monospace; font-size: 10px; color: var(--muted); font-weight: 400; }
+.gloss-en::before { content: '= '; color: var(--faint); }
+.gloss-def { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.gloss-tag {
+  display: inline-block; font-family: 'Geist Mono', monospace;
+  font-size: 9px; padding: 2px 7px; border-radius: 100px; margin-top: 6px; letter-spacing: 0.5px;
+}
+
+/* ══════════════════════════════════════
+   AMENAZAS
+══════════════════════════════════════ */
+.threats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+
+.threat-card {
+  background: var(--s1); border: 1px solid var(--border);
+  border-left: 3px solid var(--tc, #f87171);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+}
+.threat-name { font-size: 13px; font-weight: 600; color: var(--tc, #f87171); margin-bottom: 2px; }
+.threat-en { font-family: 'Geist Mono', monospace; font-size: 9px; color: var(--muted); font-weight: 400; display: inline; }
+.threat-def { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 6px 0; }
+.threat-affects { font-family: 'Geist Mono', monospace; font-size: 9px; color: var(--faint); text-transform: uppercase; letter-spacing: 1px; }
+.threat-affects span { display: inline-block; margin-left: 5px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 100px; color: var(--muted); }
+
+/* ══════════════════════════════════════
+   RESPONSIVE — MOBILE
+══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .sidebar { display: none !important; }
+  .mobile-nav { display: flex !important; }
+  .main { margin-left: 0; }
+  .section { padding: 20px 16px calc(var(--nav-h) + var(--safe-bottom) + 16px); }
+  .map-cols { grid-template-columns: 1fr; }
+  .comp-wrap { grid-template-columns: 1fr; }
+  .vs-center { display: none; }
+  .gloss-grid { grid-template-columns: 1fr; }
+  .threats-grid { grid-template-columns: 1fr; }
+  .exp-2col { grid-template-columns: 1fr; }
+  .sec-head { flex-direction: column; align-items: flex-start; }
+  .fc-stage { max-width: 100%; }
+  .fc-nav { gap: 12px; }
+}
+
+@media (max-width: 500px) {
+  .quiz-opts .quiz-opt { font-size: 12px; padding: 12px 12px; }
+}
+
+/* ══════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════ */
+.mt8  { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt24 { margin-top: 24px; }
+
+.progress-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.prog-item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Geist Mono', monospace; font-size: 10px; color: var(--muted);
+  padding: 5px 10px; background: var(--s1); border: 1px solid var(--border);
+  border-radius: 100px;
+}
+.prog-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); transition: background .3s; }
+.prog-dot.done { background: var(--c-obs); }
+
+/* Swipe hint */
+.swipe-hint {
+  text-align: center; font-size: 11px; color: var(--faint);
+  font-family: 'Geist Mono', monospace; margin-top: 8px;
+  display: none;
+}
+@media (max-width: 768px) { .swipe-hint { display: block; } }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── SIDEBAR (desktop) ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">MDI · León & Montero</div>
+      <div class="logo-title">Métodos de<br><em>Investigación</em></div>
+      <div class="logo-sub">4.ª ed. · Guía de estudio</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Explorar</div>
+      <button class="nav-item active" data-tab="mapa">
+        <span class="nav-icon">🗺️</span> Mapa Conceptual
+      </button>
+      <button class="nav-item" data-tab="arbol">
+        <span class="nav-icon">🌳</span> Árbol de Decisión
+      </button>
+      <button class="nav-item" data-tab="tabla">
+        <span class="nav-icon">📊</span> Tabla Comparativa
+      </button>
+      <button class="nav-item" data-tab="comparador">
+        <span class="nav-icon">🔀</span> Comparador
+      </button>
+
+      <div class="nav-section-label" style="margin-top:8px">Practicar</div>
+      <button class="nav-item" data-tab="flashcards">
+        <span class="nav-icon">🃏</span> Flashcards
+      </button>
+      <button class="nav-item" data-tab="quiz">
+        <span class="nav-icon">🧠</span> Quiz Examen
+      </button>
+
+      <div class="nav-section-label" style="margin-top:8px">Referencia</div>
+      <button class="nav-item" data-tab="glosario">
+        <span class="nav-icon">📖</span> Glosario
+      </button>
+      <button class="nav-item" data-tab="amenazas">
+        <span class="nav-icon">⚠️</span> Amenazas Validez
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar">M</div>
+        <div class="user-info">
+          <div class="user-name">Miguel</div>
+          <div class="user-sub" id="sideProgress">0/8 módulos</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- ════════════════════════════════
+         MAPA CONCEPTUAL
+    ════════════════════════════════ -->
+    <section class="section active" id="sec-mapa">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Mapa <em>Conceptual</em></div>
+          <div class="sec-desc">Haz clic en cualquier diseño para expandirlo · León & Montero caps. 4–15</div>
+        </div>
+      </div>
+
+      <div class="map-cols">
+        <!-- ── CUANTITATIVA ── -->
+        <div>
+          <div class="map-branch-label branch-cuant">📊 Tradición Cuantitativa</div>
+
+          <div class="map-cat-label">Descriptivos · No experimentales</div>
+
+          <div class="dc" style="--dc-color:#5eead4">
+            <div class="dc-row">
+              <span class="dc-tema">T.4</span><span class="dc-icon">👁️</span>
+              <span class="dc-title">Observación Sistemática</span>
+              <span class="dc-tag">Descriptivo</span>
+            </div>
+            <div class="dc-sub">Registro planificado de conductas en su contexto natural</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Registro planificado, objetivo y replicable de conductas sin intervenir en ellas. El investigador define categorías antes de observar y usa sistemas de muestreo: por intervalos de tiempo, por eventos o de tiempo total.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel registra las conductas disruptivas en clase durante 3 semanas usando intervalos de 30 segundos, sin interactuar con los alumnos.</div>
+              <div class="exp-lbl">Ventajas / Limitaciones</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Validez ecológica alta</div>
+                <div class="exp-con">✗ No permite inferir causalidad</div>
+                <div class="exp-pro">✓ Capta conducta espontánea</div>
+                <div class="exp-con">✗ Efecto del observador</div>
+              </div>
+              <div class="exp-lbl mt8">Palabras clave</div>
+              <div class="exp-kws">
+                <span class="exp-kw">Fiabilidad entre jueces</span>
+                <span class="exp-kw">Muestreo por intervalos</span>
+                <span class="exp-kw">Observador externo</span>
+                <span class="exp-kw">Categorías observacionales</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#7dd3fc">
+            <div class="dc-row">
+              <span class="dc-tema">T.5</span><span class="dc-icon">📋</span>
+              <span class="dc-title">Encuestas y Cuestionarios</span>
+              <span class="dc-tag">Descriptivo</span>
+            </div>
+            <div class="dc-sub">Recogida masiva de datos mediante preguntas estandarizadas</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Método para obtener datos sobre actitudes, opiniones o conductas de una muestra representativa. Puede ser transversal (un momento puntual) o longitudinal (varios momentos en el tiempo).</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel aplica un cuestionario de estrés académico (escala Likert de 5 puntos) a 500 estudiantes universitarios de Madrid seleccionados aleatoriamente.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Recoge muchos datos rápido</div>
+                <div class="exp-con">✗ Depende del autoinforme</div>
+                <div class="exp-pro">✓ Permite generalización</div>
+                <div class="exp-con">✗ Deseabilidad social</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Escala Likert</span>
+                <span class="exp-kw">Muestra aleatoria</span>
+                <span class="exp-kw">Estudio transversal</span>
+                <span class="exp-kw">Estudio longitudinal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-cat-label">Experimentales (manipulación + control + aleatorización)</div>
+
+          <div class="dc" style="--dc-color:#f472b6">
+            <div class="dc-row">
+              <span class="dc-tema">T.6</span><span class="dc-icon">⚗️</span>
+              <span class="dc-title">Experimento entre grupos distintos</span>
+              <span class="dc-tag">Entre sujetos</span>
+            </div>
+            <div class="dc-sub">Cada participante en una sola condición · Asignación aleatoria</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Diseño en que cada sujeto pertenece a una sola condición experimental. La asignación aleatoria garantiza la equivalencia inicial de los grupos. También llamado diseño <em>entre sujetos</em> (en inglés: <em>between-subjects design</em>).</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel asigna al azar 60 estudiantes: 30 reciben un programa de mindfulness durante 8 semanas y 30 no. Compara la ansiedad al final.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Alta validez interna</div>
+                <div class="exp-con">✗ Requiere muchos participantes</div>
+                <div class="exp-pro">✓ Sin efectos de práctica</div>
+                <div class="exp-con">✗ Variabilidad entre sujetos</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Aleatorización</span>
+                <span class="exp-kw">Grupo control</span>
+                <span class="exp-kw">Variable independiente</span>
+                <span class="exp-kw">Variable dependiente</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#facc15">
+            <div class="dc-row">
+              <span class="dc-tema">T.7</span><span class="dc-icon">🔄</span>
+              <span class="dc-title">Experimento con el mismo grupo</span>
+              <span class="dc-tag">Intrasujeto</span>
+            </div>
+            <div class="dc-sub">El mismo participante en todas las condiciones · Requiere contrabalanceo</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Todos los participantes pasan por todas las condiciones. El sujeto actúa como su propio control. Requiere <strong>contrabalanceo</strong> (ej. cuadrado latino) para neutralizar los efectos de orden, práctica y arrastre entre condiciones. En inglés: <em>within-subjects design</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel estudia si la música afecta la memoria: todos realizan la tarea con y sin música, en orden contrabalanceado.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Controla diferencias individuales</div>
+                <div class="exp-con">✗ Efectos de orden y práctica</div>
+                <div class="exp-pro">✓ Necesita menos participantes</div>
+                <div class="exp-con">✗ Inviable si el aprendizaje es irreversible</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Contrabalanceo</span>
+                <span class="exp-kw">Efecto de orden</span>
+                <span class="exp-kw">Efecto de arrastre</span>
+                <span class="exp-kw">Cuadrado latino</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#fb923c">
+            <div class="dc-row">
+              <span class="dc-tema">T.8</span><span class="dc-icon">🔢</span>
+              <span class="dc-title">Diseños Factoriales</span>
+              <span class="dc-tag">Factorial</span>
+            </div>
+            <div class="dc-sub">Dos o más variables independientes · Permite estudiar interacciones</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Incluye simultáneamente dos o más factores (variables independientes). Un diseño 2×2 tiene 2 factores con 2 niveles cada uno → 4 condiciones. Lo más valioso es la <strong>interacción</strong>: el efecto de un factor depende del nivel del otro. En inglés: <em>factorial design</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel estudia retroalimentación (positiva / negativa) × dificultad de la tarea (fácil / difícil) sobre el rendimiento: diseño factorial 2×2, 4 condiciones.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Eficiente: varios factores a la vez</div>
+                <div class="exp-con">✗ Mayor complejidad analítica</div>
+                <div class="exp-pro">✓ Detecta interacciones</div>
+                <div class="exp-con">✗ Necesita más participantes</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Interacción</span>
+                <span class="exp-kw">Efecto principal</span>
+                <span class="exp-kw">Diseño 2×2</span>
+                <span class="exp-kw">Análisis de varianza factorial</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#c084fc">
+            <div class="dc-row">
+              <span class="dc-tema">T.9</span><span class="dc-icon">👤</span>
+              <span class="dc-title">Diseños de Caso Único (N=1)</span>
+              <span class="dc-tag">Intrasujeto</span>
+            </div>
+            <div class="dc-sub">Un solo participante · Replicación intrasujeto a lo largo del tiempo</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Permite establecer causalidad con un solo participante mediante replicación a lo largo del tiempo. Se alterna la presencia/ausencia del tratamiento (diseño A-B-A-B). La lógica es que si la conducta mejora solo cuando se aplica el tratamiento, es el tratamiento el que la causa. Fundamental en modificación de conducta. En inglés: <em>single-case design</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Niño con TDAH: línea de base A (sin intervención) → economía de fichas B → retirada A → reaplicación B. El patrón de cambio demuestra el efecto.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Útil en clínica con pocos sujetos</div>
+                <div class="exp-con">✗ Baja generalización</div>
+                <div class="exp-pro">✓ Alta relevancia clínica</div>
+                <div class="exp-con">✗ No siempre se puede retirar el tratamiento</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Línea de base</span>
+                <span class="exp-kw">Diseño A-B-A</span>
+                <span class="exp-kw">Replicación intrasujeto</span>
+                <span class="exp-kw">Modificación de conducta</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-cat-label">Cuasi-experimentales y Después del hecho</div>
+
+          <div class="dc" style="--dc-color:#4ade80">
+            <div class="dc-row">
+              <span class="dc-tema">T.10</span><span class="dc-icon">🔬</span>
+              <span class="dc-title">Diseños Cuasi-experimentales</span>
+              <span class="dc-tag">Cuasi-exp</span>
+            </div>
+            <div class="dc-sub">Manipulación de la variable independiente sin asignación aleatoria</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Como el experimento, pero sin asignación aleatoria. Se usa cuando no es posible o ético aleatorizar. Incluye el diseño de grupos no equivalentes (con pretest y postest) y las series temporales interrumpidas. En inglés: <em>quasi-experimental design</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel evalúa un programa de prevención del acoso en dos colegios ya formados: uno recibe el programa (experimental), el otro no (comparación). Sin aleatorización.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Viable en contextos reales</div>
+                <div class="exp-con">✗ Menor validez interna</div>
+                <div class="exp-pro">✓ Útil para evaluar programas</div>
+                <div class="exp-con">✗ Grupos pueden no ser equivalentes</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Grupos no equivalentes</span>
+                <span class="exp-kw">Series temporales</span>
+                <span class="exp-kw">Pretest y postest</span>
+                <span class="exp-kw">Validez interna amenazada</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#e879f9">
+            <div class="dc-row">
+              <span class="dc-tema">T.11</span><span class="dc-icon">🕰️</span>
+              <span class="dc-title">Diseños Después del Hecho (Ex post facto)</span>
+              <span class="dc-tag">No experimental</span>
+            </div>
+            <div class="dc-sub">Variables que ya han ocurrido · Sin manipulación ni aleatorización</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">El investigador estudia variables que ya ocurrieron sin haberlas manipulado. Compara grupos que ya difieren de forma natural. No establece causalidad. Incluye estudios correlacionales, retrospectivos (del efecto hacia la causa) y prospectivos (de la causa hacia el efecto). En inglés: <em>ex post facto design</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel compara el rendimiento académico de alumnos con y sin diagnóstico previo de TDAH. El diagnóstico ya existía: Miguel no lo ha manipulado.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Permite estudiar lo que no puede manipularse</div>
+                <div class="exp-con">✗ No permite establecer causalidad</div>
+                <div class="exp-pro">✓ Bajo coste, accesible</div>
+                <div class="exp-con">✗ Variables de confusión</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Correlación</span>
+                <span class="exp-kw">Variable de clasificación</span>
+                <span class="exp-kw">Estudio retrospectivo</span>
+                <span class="exp-kw">Estudio prospectivo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CUALITATIVA ── -->
+        <div>
+          <div class="map-branch-label branch-cual">🌿 Tradición Cualitativa</div>
+
+          <div class="map-cat-label">Fundamentos epistemológicos</div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.12</span><span class="dc-icon">🔭</span>
+              <span class="dc-title">Fundamentos Cualitativos</span>
+              <span class="dc-tag">Epistemología</span>
+            </div>
+            <div class="dc-sub">Perspectiva interpretativista y constructivista</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">La tradición cualitativa parte de que la realidad social es construida y que el investigador forma parte de ella. Busca comprender el significado desde la perspectiva de los protagonistas. Se opone al positivismo. Los criterios de rigor propios son la credibilidad, la transferibilidad, la dependencia y la confirmabilidad.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">En lugar de medir el estrés en una escala numérica, Miguel realiza entrevistas en profundidad para comprender qué significa «estar estresado» para cada estudiante.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Capta significado y contexto</div>
+                <div class="exp-con">✗ Difícil de generalizar</div>
+                <div class="exp-pro">✓ Flexible y emergente</div>
+                <div class="exp-con">✗ Subjetividad del investigador</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Interpretativismo</span>
+                <span class="exp-kw">Constructivismo</span>
+                <span class="exp-kw">Saturación teórica</span>
+                <span class="exp-kw">Perspectiva émica</span>
+                <span class="exp-kw">Reflexividad</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-cat-label">Diseños cualitativos (T.13–14)</div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.13a</span><span class="dc-icon">🌍</span>
+              <span class="dc-title">Investigación Etnográfica</span>
+              <span class="dc-tag">Cualitativo</span>
+            </div>
+            <div class="dc-sub">Inmersión cultural prolongada para comprender un grupo desde dentro</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Describe y comprende la cultura de un grupo desde dentro mediante observación participante prolongada. El investigador convive con el grupo. Raíces en la antropología (Malinowski, Geertz). El resultado es una «descripción densa»: no solo se describe qué ocurre, sino qué significa para los propios participantes.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel convive 6 meses en un instituto para entender la cultura escolar adolescente: jerarquías, rituales, lenguaje y normas informales.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Comprensión profunda del contexto</div>
+                <div class="exp-con">✗ Requiere mucho tiempo</div>
+                <div class="exp-pro">✓ Perspectiva holística</div>
+                <div class="exp-con">✗ Riesgo de «nativización»</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Observación participante</span>
+                <span class="exp-kw">Trabajo de campo</span>
+                <span class="exp-kw">Descripción densa</span>
+                <span class="exp-kw">Informante clave</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.13b</span><span class="dc-icon">💭</span>
+              <span class="dc-title">Estudios Fenomenológicos</span>
+              <span class="dc-tag">Cualitativo</span>
+            </div>
+            <div class="dc-sub">Estructura de la experiencia vivida tal como aparece a la conciencia</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Estudia la experiencia vivida en primera persona. El investigador busca la «esencia» del fenómeno mediante análisis de narrativas. Se aplica la reducción fenomenológica (poner entre paréntesis los propios supuestos). El Análisis Fenomenológico Interpretativo (AFI) es el método más usado en psicología actual.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel entrevista a 10 personas en duelo y analiza cómo describen la experiencia de la pérdida, buscando la estructura esencial del fenómeno.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Capta la experiencia subjetiva</div>
+                <div class="exp-con">✗ Difícil de validar</div>
+                <div class="exp-pro">✓ Muy útil en psicología clínica</div>
+                <div class="exp-con">✗ Alta dependencia del investigador</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Reducción fenomenológica</span>
+                <span class="exp-kw">Experiencia vivida</span>
+                <span class="exp-kw">Esencia</span>
+                <span class="exp-kw">Análisis Fenomenológico Interpretativo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.14a</span><span class="dc-icon">📁</span>
+              <span class="dc-title">Estudio de Casos</span>
+              <span class="dc-tag">Cualitativo</span>
+            </div>
+            <div class="dc-sub">Análisis en profundidad de una unidad en su contexto real</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Examina en profundidad una unidad (persona, grupo, institución, evento) en su contexto real usando múltiples fuentes de evidencia. Puede ser instrumental (el caso ilustra un fenómeno) o intrínseco (el caso es interesante en sí mismo). Autores de referencia: Yin y Stake. En inglés: <em>case study</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel analiza un colegio exitoso en inclusión educativa, combinando entrevistas a profesores, observaciones de aula y análisis de documentos.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Riqueza y profundidad</div>
+                <div class="exp-con">✗ No generalizable directamente</div>
+                <div class="exp-pro">✓ Permite triangulación</div>
+                <div class="exp-con">✗ Requiere acceso negociado</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Triangulación</span>
+                <span class="exp-kw">Caso instrumental</span>
+                <span class="exp-kw">Múltiples fuentes</span>
+                <span class="exp-kw">Yin · Stake</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.14b</span><span class="dc-icon">⚡</span>
+              <span class="dc-title">Investigación-Acción</span>
+              <span class="dc-tag">Cualitativo</span>
+            </div>
+            <div class="dc-sub">Ciclos de acción y reflexión para transformar la realidad</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Persigue simultáneamente generar conocimiento y transformar la realidad. Los participantes son co-investigadores. Se trabaja en ciclos: planificar → actuar → observar → reflexionar. Muy usada en educación. Autores: Lewin y Freire. En inglés: <em>action research</em>.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel y los docentes de un colegio diseñan juntos mejoras en la metodología, las implementan, observan los resultados y vuelven a mejorar en nuevos ciclos.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Transforma la realidad</div>
+                <div class="exp-con">✗ Tensión entre rigor y acción</div>
+                <div class="exp-pro">✓ Empodera a los participantes</div>
+                <div class="exp-con">✗ Rol ambiguo del investigador</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Ciclos acción-reflexión</span>
+                <span class="exp-kw">Participativa</span>
+                <span class="exp-kw">Emancipadora</span>
+                <span class="exp-kw">Lewin · Freire</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-cat-label">Técnicas de recogida y análisis (T.15)</div>
+
+          <div class="dc" style="--dc-color:#38bdf8">
+            <div class="dc-row">
+              <span class="dc-tema">T.15</span><span class="dc-icon">🎙️</span>
+              <span class="dc-title">Técnicas Cualitativas</span>
+              <span class="dc-tag">Métodos</span>
+            </div>
+            <div class="dc-sub">Entrevista en profundidad · Grupo de discusión · Análisis temático</div>
+            <div class="dc-body">
+              <div class="exp-lbl">¿Qué es?</div>
+              <p class="exp-txt">Principales técnicas: <strong>entrevista en profundidad</strong> (semiestructurada o no estructurada), <strong>grupo de discusión</strong> (en inglés: <em>focus group</em>) moderado, observación participante y análisis de documentos. El análisis se realiza mediante codificación inductiva, análisis temático o teoría fundamentada.</p>
+              <div class="exp-lbl">Ejemplo de Miguel</div>
+              <div class="exp-example">Miguel conduce 3 grupos de discusión con estudiantes de medicina sobre el síndrome del impostor. Transcribe y aplica análisis temático inductivo.</div>
+              <div class="exp-2col">
+                <div class="exp-pro">✓ Profundidad y riqueza de datos</div>
+                <div class="exp-con">✗ Costoso en tiempo</div>
+                <div class="exp-pro">✓ Flexible y emergente</div>
+                <div class="exp-con">✗ Sesgos del investigador</div>
+              </div>
+              <div class="exp-kws mt8">
+                <span class="exp-kw">Entrevista semiestructurada</span>
+                <span class="exp-kw">Grupo de discusión</span>
+                <span class="exp-kw">Análisis temático</span>
+                <span class="exp-kw">Teoría fundamentada</span>
+                <span class="exp-kw">Saturación teórica</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         ÁRBOL DE DECISIÓN
+    ════════════════════════════════ -->
+    <section class="section" id="sec-arbol">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Árbol de <em>Decisión</em></div>
+          <div class="sec-desc">¿Qué diseño necesita tu investigación? Responde y descúbrelo</div>
+        </div>
+      </div>
+      <div class="tree-wrap">
+        <div class="tree-bc" id="treeBc"></div>
+        <div id="treeContent"></div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         TABLA COMPARATIVA
+    ════════════════════════════════ -->
+    <section class="section" id="sec-tabla">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Tabla <em>Comparativa</em></div>
+          <div class="sec-desc">Todos los diseños de un vistazo · Desliza horizontalmente en móvil</div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="comp">
+          <thead>
+            <tr>
+              <th>Diseño</th><th>Tema</th><th>¿Manipula VI?</th>
+              <th>¿Aleatorización?</th><th>Validez interna</th>
+              <th>Validez externa</th><th>¿Causalidad?</th><th>Tradición</th>
+            </tr>
+          </thead>
+          <tbody id="tablaBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         COMPARADOR
+    ════════════════════════════════ -->
+    <section class="section" id="sec-comparador">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title"><em>Comparador</em> de Diseños</div>
+          <div class="sec-desc">Selecciona dos diseños y compara sus características clave</div>
+        </div>
+      </div>
+      <div class="comp-wrap">
+        <div class="comp-panel">
+          <div class="comp-sel-lbl">Diseño A</div>
+          <select class="comp-sel" id="compA"></select>
+          <div class="comp-display" id="compDisplayA"></div>
+        </div>
+        <div class="vs-center"><div class="vs-badge">vs</div></div>
+        <div class="comp-panel">
+          <div class="comp-sel-lbl">Diseño B</div>
+          <select class="comp-sel" id="compB"></select>
+          <div class="comp-display" id="compDisplayB"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         FLASHCARDS
+    ════════════════════════════════ -->
+    <section class="section" id="sec-flashcards">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title"><em>Flashcards</em></div>
+          <div class="sec-desc">Toca la tarjeta para ver la respuesta</div>
+        </div>
+      </div>
+      <div class="fc-filters">
+        <button class="fc-filter-btn on" data-filter="all">Todos</button>
+        <button class="fc-filter-btn" data-filter="cuant">Cuantitativo</button>
+        <button class="fc-filter-btn" data-filter="cual">Cualitativo</button>
+        <button class="fc-filter-btn" data-filter="conceptos">Conceptos clave</button>
+      </div>
+      <div class="fc-stage">
+        <div class="fc-inner" id="fcCard">
+          <div class="fc-face fc-front">
+            <div class="fc-cat" id="fcCatF"></div>
+            <div class="fc-q" id="fcQ"></div>
+            <div class="fc-hint">↩ Toca para ver la respuesta</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-cat" id="fcCatB"></div>
+            <div class="fc-ans" id="fcAns"></div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe-hint">← Desliza para navegar →</div>
+      <div class="fc-pbar"><div class="fc-pfill" id="fcPFill"></div></div>
+      <div class="fc-nav">
+        <button class="fc-btn" id="fcPrev">←</button>
+        <span class="fc-ctr" id="fcCtr">1/1</span>
+        <button class="fc-btn" id="fcNext">→</button>
+      </div>
+      <div class="fc-marks">
+        <button class="fc-mark fc-knew" id="fcKnew">✓ Lo sabía</button>
+        <button class="fc-mark fc-rep"  id="fcRep">↩ Repasar</button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         QUIZ
+    ════════════════════════════════ -->
+    <section class="section" id="sec-quiz">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Quiz <em>Examen</em></div>
+          <div class="sec-desc">15 preguntas tipo examen · Retroalimentación inmediata</div>
+        </div>
+      </div>
+      <div class="quiz-meta">
+        <div class="quiz-stat">Total: <strong id="qTotal">15</strong></div>
+        <div class="quiz-stat">✓ <strong id="qOk" style="color:#4ade80">0</strong></div>
+        <div class="quiz-stat">✗ <strong id="qFail" style="color:#f87171">0</strong></div>
+        <button class="quiz-start" id="quizStartBtn">▶ Empezar</button>
+      </div>
+      <div class="quiz-area" id="quizArea">
+        <div class="quiz-qhead">
+          <span class="quiz-qnum" id="quizQN">Pregunta 1/15</span>
+        </div>
+        <div class="quiz-qtext" id="quizQT"></div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div class="quiz-fb" id="quizFB"></div>
+        <button class="quiz-next" id="quizNxt">Siguiente →</button>
+      </div>
+      <div class="quiz-result" id="quizRes">
+        <div class="res-score" id="resScore"></div>
+        <div class="res-lbl" id="resLbl"></div>
+        <div class="res-break">
+          <div class="rb"><strong id="rb1"></strong>Correctas</div>
+          <div class="rb"><strong id="rb2"></strong>Incorrectas</div>
+          <div class="rb"><strong id="rb3"></strong>Nota (0-10)</div>
+        </div>
+        <button class="quiz-start" onclick="restartQuiz()">↺ Repetir Quiz</button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════
+         GLOSARIO
+    ════════════════════════════════ -->
+    <section class="section" id="sec-glosario">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title"><em>Glosario</em></div>
+          <div class="sec-desc">Términos en castellano con su equivalente en inglés</div>
+        </div>
+      </div>
+      <div class="gloss-search-wrap">
+        <span class="gloss-icon">🔍</span>
+        <input type="search" class="gloss-search" id="glossSearch" placeholder="Buscar término...">
+      </div>
+      <div class="gloss-grid" id="glossGrid"></div>
+    </section>
+
+    <!-- ════════════════════════════════
+         AMENAZAS A LA VALIDEZ
+    ════════════════════════════════ -->
+    <section class="section" id="sec-amenazas">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Amenazas a la <em>Validez</em></div>
+          <div class="sec-desc">Campbell y Stanley · Factores que comprometen la calidad del diseño</div>
+        </div>
+      </div>
+      <h3 style="font-family:'Fraunces',serif;font-size:18px;margin-bottom:12px;color:var(--c-meta)">⚠️ Amenazas a la Validez Interna</h3>
+      <div class="threats-grid" id="threatInt"></div>
+      <h3 style="font-family:'Fraunces',serif;font-size:18px;margin:28px 0 12px;color:#c084fc">🌐 Amenazas a la Validez Externa</h3>
+      <div class="threats-grid" id="threatExt"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── MOBILE BOTTOM NAV ── -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mob-nav-btn active" data-tab="mapa"><span class="mob-icon">🗺️</span>Mapa</button>
+  <button class="mob-nav-btn" data-tab="arbol"><span class="mob-icon">🌳</span>Árbol</button>
+  <button class="mob-nav-btn" data-tab="comparador"><span class="mob-icon">🔀</span>Comparar</button>
+  <button class="mob-nav-btn" data-tab="flashcards"><span class="mob-icon">🃏</span>Cards</button>
+  <button class="mob-nav-btn" data-tab="quiz"><span class="mob-icon">🧠</span>Quiz</button>
+  <button class="mob-nav-btn" data-tab="glosario"><span class="mob-icon">📖</span>Glosario</button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════
+
+const DESIGNS = [
+  { id:'obs',   name:'Observación sistemática',          tema:'T.4',  color:'#5eead4',
+    manVi:'No', aleat:'No', vi:'Baja', ve:'Alta', caus:'No', trad:'Cuantitativa',
+    q:'¿Qué estudia?', desc:'Registro planificado de conductas en su contexto natural sin intervenir.',
+    cuando:'Cuando quieres describir conductas naturales sin interferir en ellas.',
+    no:'Cuando necesitas establecer relaciones causales.', pregunta:'¿Cuántas veces interrumpen los alumnos en una clase?'
+  },
+  { id:'enc',   name:'Encuestas y cuestionarios',        tema:'T.5',  color:'#7dd3fc',
+    manVi:'No', aleat:'No', vi:'Baja', ve:'Alta', caus:'No', trad:'Cuantitativa',
+    cuando:'Cuando quieres conocer actitudes, opiniones o prevalencia en una población grande.',
+    no:'Cuando necesitas causalidad o datos observacionales.', pregunta:'¿Cuál es el nivel de estrés académico en universitarios españoles?'
+  },
+  { id:'expg',  name:'Experimento entre grupos',         tema:'T.6',  color:'#f472b6',
+    manVi:'Sí', aleat:'Sí', vi:'Alta', ve:'Media', caus:'Sí', trad:'Cuantitativa',
+    cuando:'Cuando puedes asignar aleatoriamente y cada sujeto solo puede estar en una condición.',
+    no:'Cuando tienes pocos participantes o no puedes aleatorizar.', pregunta:'¿El mindfulness reduce la ansiedad respecto a no recibirlo?'
+  },
+  { id:'expm',  name:'Experimento mismo grupo',          tema:'T.7',  color:'#facc15',
+    manVi:'Sí', aleat:'Sí', vi:'Alta', ve:'Media', caus:'Sí', trad:'Cuantitativa',
+    cuando:'Cuando los mismos sujetos pueden pasar por todas las condiciones sin que una afecte irreversiblemente a la otra.',
+    no:'Cuando hay aprendizaje irreversible o efectos de arrastre imposibles de controlar.', pregunta:'¿Rinde más la memoria con música o sin música?'
+  },
+  { id:'fact',  name:'Diseño factorial',                 tema:'T.8',  color:'#fb923c',
+    manVi:'Sí (varias)', aleat:'Sí', vi:'Alta', ve:'Media', caus:'Sí', trad:'Cuantitativa',
+    cuando:'Cuando quieres estudiar simultáneamente el efecto de dos o más variables y sus interacciones.',
+    no:'Cuando solo tienes una variable independiente.', pregunta:'¿El efecto del tipo de retroalimentación depende de la dificultad de la tarea?'
+  },
+  { id:'caso',  name:'Diseño caso único (N=1)',           tema:'T.9',  color:'#c084fc',
+    manVi:'Sí', aleat:'No', vi:'Media', ve:'Baja', caus:'Parcial', trad:'Cuantitativa',
+    cuando:'Cuando trabajas con un solo sujeto (contexto clínico, modificación de conducta) y puedes replicar la intervención.',
+    no:'Cuando necesitas generalizar a una población.', pregunta:'¿El programa de economía de fichas reduce las conductas disruptivas de este niño?'
+  },
+  { id:'cuasi', name:'Diseño cuasi-experimental',        tema:'T.10', color:'#4ade80',
+    manVi:'Sí', aleat:'No', vi:'Media-baja', ve:'Alta', caus:'Limitada', trad:'Cuantitativa',
+    cuando:'Cuando no puedes aleatorizar (grupos ya formados) pero sí puedes aplicar una intervención.',
+    no:'Cuando no hay posibilidad de ningún grupo de comparación.', pregunta:'¿El programa de prevención del acoso reduce su incidencia en el colegio que lo recibe vs. el que no?'
+  },
+  { id:'epf',   name:'Diseño después del hecho (ex post facto)', tema:'T.11', color:'#e879f9',
+    manVi:'No', aleat:'No', vi:'Baja', ve:'Alta', caus:'No', trad:'Cuantitativa',
+    cuando:'Cuando la variable de interés ya ha ocurrido y no puede manipularse éticamente.',
+    no:'Cuando necesitas establecer causalidad.', pregunta:'¿Los alumnos con TDAH rinden peor que los alumnos sin TDAH?'
+  },
+  { id:'etno',  name:'Etnografía',                       tema:'T.13', color:'#38bdf8',
+    manVi:'No', aleat:'No', vi:'N/A', ve:'Transferible', caus:'No', trad:'Cualitativa',
+    cuando:'Cuando quieres comprender la cultura y las prácticas de un grupo desde dentro.',
+    no:'Cuando necesitas datos cuantificables o generalizables.', pregunta:'¿Cómo se construye la identidad de «buen estudiante» en un instituto de élite?'
+  },
+  { id:'feno',  name:'Fenomenología',                    tema:'T.13', color:'#38bdf8',
+    manVi:'No', aleat:'No', vi:'N/A', ve:'Transferible', caus:'No', trad:'Cualitativa',
+    cuando:'Cuando quieres describir la estructura de la experiencia vivida de un fenómeno concreto.',
+    no:'Cuando buscas frecuencias o relaciones entre variables.', pregunta:'¿Cómo viven el síndrome del impostor los estudiantes de medicina?'
+  },
+  { id:'casos', name:'Estudio de casos',                 tema:'T.14', color:'#38bdf8',
+    manVi:'No', aleat:'No', vi:'N/A', ve:'Transferible', caus:'No', trad:'Cualitativa',
+    cuando:'Cuando quieres analizar en profundidad una unidad concreta en su contexto real.',
+    no:'Cuando necesitas datos representativos de una población.', pregunta:'¿Cómo ha conseguido este colegio implementar con éxito la inclusión educativa?'
+  },
+  { id:'ia',    name:'Investigación-Acción',              tema:'T.14', color:'#38bdf8',
+    manVi:'No', aleat:'No', vi:'N/A', ve:'Transferible', caus:'No', trad:'Cualitativa',
+    cuando:'Cuando buscas simultáneamente generar conocimiento y transformar la realidad junto a los participantes.',
+    no:'Cuando la observación no participante es necesaria.', pregunta:'¿Cómo podemos mejorar nuestra metodología de enseñanza de forma colaborativa?'
+  },
+];
+
+const FLASHCARDS = [
+  { cat:'cuant', color:'#f472b6', q:'¿Cuál es la diferencia principal entre un diseño entre grupos y un diseño intrasujeto?', a:'En el <strong>diseño entre grupos</strong> cada participante pertenece a una sola condición. En el <strong>diseño intrasujeto</strong> el mismo participante pasa por todas, actuando como su propio control.' },
+  { cat:'cuant', color:'#facc15', q:'¿Para qué sirve el contrabalanceo en un diseño intrasujeto?', a:'Para controlar los <strong>efectos de orden</strong>, práctica y arrastre entre condiciones, presentando las condiciones en distintos órdenes a distintos participantes (ej. cuadrado latino).' },
+  { cat:'cuant', color:'#fb923c', q:'¿Qué es una interacción en un diseño factorial?', a:'Cuando el efecto de un factor sobre la variable dependiente <strong>depende del nivel del otro factor</strong>. Es lo más interesante y específico del diseño factorial.' },
+  { cat:'cuant', color:'#c084fc', q:'¿Qué es la línea de base en un diseño de caso único?', a:'La <strong>fase A</strong>: período de registro de la conducta sin ninguna intervención. Sirve como referencia para comparar los efectos del tratamiento (fase B).' },
+  { cat:'cuant', color:'#4ade80', q:'¿Por qué los diseños cuasi-experimentales tienen menor validez interna que los experimentales?', a:'Porque <strong>no hay asignación aleatoria</strong>, lo que impide controlar variables extrañas y garantizar la equivalencia inicial entre grupos.' },
+  { cat:'cuant', color:'#e879f9', q:'¿Qué diferencia un diseño después del hecho (ex post facto) de uno cuasi-experimental?', a:'En el <strong>ex post facto</strong> no hay manipulación de ninguna variable: los grupos ya diferían antes. En el <strong>cuasi-experimental</strong> sí hay manipulación de la variable independiente, pero sin aleatorización.' },
+  { cat:'cuant', color:'#5eead4', q:'¿Qué es la validez ecológica?', a:'El grado en que los resultados de un estudio se pueden <strong>generalizar a situaciones de la vida real</strong>. Alta en estudios naturalistas, baja en experimentos de laboratorio muy controlados.' },
+  { cat:'cuant', color:'#7dd3fc', q:'¿Qué es el efecto del observador (o efecto Hawthorne)?', a:'La tendencia de las personas a <strong>cambiar su conducta</strong> cuando saben que están siendo observadas, lo que amenaza la validez de los estudios.' },
+  { cat:'cual', color:'#38bdf8', q:'¿Qué es la saturación teórica en investigación cualitativa?', a:'El punto en que <strong>añadir nuevos participantes o datos no aporta información nueva</strong>. Es el criterio principal para decidir cuándo dejar de recoger datos.' },
+  { cat:'cual', color:'#38bdf8', q:'¿Qué diferencia la perspectiva émica de la ética?', a:'La <strong>émica</strong> analiza el fenómeno desde dentro con las categorías de los propios participantes. La <strong>ética</strong> lo analiza desde fuera con categorías del investigador. La tradición cualitativa prioriza la émica.' },
+  { cat:'cual', color:'#38bdf8', q:'¿Qué es la triangulación en investigación cualitativa?', a:'Estrategia de rigor que usa <strong>múltiples fuentes, métodos o investigadores</strong> para aumentar la credibilidad. Si distintas fuentes convergen, se incrementa la confianza en las conclusiones.' },
+  { cat:'cual', color:'#38bdf8', q:'¿Qué es la reducción fenomenológica (epoché)?', a:'Proceso de <strong>poner entre paréntesis</strong> los supuestos y conocimientos previos del investigador para aproximarse al fenómeno tal como aparece a la conciencia, sin prejuicios.' },
+  { cat:'conceptos', color:'#a5b4fc', q:'¿Qué es la validez interna de un diseño?', a:'El grado en que los cambios en la <strong>variable dependiente</strong> pueden atribuirse realmente a la <strong>variable independiente</strong> y no a otras variables extrañas. Máxima en experimentos con aleatorización.' },
+  { cat:'conceptos', color:'#a5b4fc', q:'¿Qué es la validez externa?', a:'El grado en que los resultados del estudio <strong>se pueden generalizar</strong> a otras poblaciones, contextos y momentos. Generalmente, a mayor control experimental, menor validez externa.' },
+  { cat:'conceptos', color:'#a5b4fc', q:'Un investigador estudia la relación entre horas de sueño y rendimiento sin manipular nada. ¿Qué diseño es?', a:'<strong>Diseño después del hecho (ex post facto) correlacional.</strong> No hay manipulación de variables. El investigador solo mide y busca relaciones. No puede establecer causalidad.' },
+  { cat:'conceptos', color:'#a5b4fc', q:'¿Cuál es el diseño más adecuado para evaluar una intervención en grupos ya formados en colegios?', a:'<strong>Diseño cuasi-experimental</strong> con pretest, postest y grupo de comparación. No se puede aleatorizar porque los grupos ya existen, pero sí se puede manipular la intervención.' },
+  { cat:'conceptos', color:'#a5b4fc', q:'¿Qué criterio de rigor cualitativo equivale a la «validez interna» cuantitativa?', a:'La <strong>credibilidad</strong>: el grado en que los resultados reflejan verazmente la perspectiva de los participantes. Se logra con estancia prolongada, triangulación y revisión por participantes.' },
+];
+
+const QUIZ = [
+  { q:'¿Qué característica principal distingue a un experimento verdadero de un diseño cuasi-experimental?', opts:['La medición de una variable dependiente','La asignación aleatoria de participantes a las condiciones','La existencia de un grupo de control','La manipulación de la variable independiente'], ok:1, exp:'La característica definitoria del experimento es la asignación aleatoria, que garantiza la equivalencia inicial. El cuasi-experimental puede tener grupo control y manipulación, pero sin aleatorización.' },
+  { q:'¿En qué tipo de diseño puede el investigador estudiar variables que no se pueden manipular éticamente?', opts:['Experimento entre grupos','Diseño factorial','Diseño después del hecho (ex post facto)','Diseño intrasujeto'], ok:2, exp:'El diseño ex post facto (después del hecho) permite estudiar grupos que ya difieren en variables que no se pueden o no se deben manipular éticamente.' },
+  { q:'Un investigador aplica un programa de relajación y mide la ansiedad antes y después, sin grupo de comparación. ¿Cuál es la principal amenaza a la validez interna?', opts:['El efecto del observador','La maduración y la historia','La regresión a la media','El sesgo de selección'], ok:1, exp:'Sin grupo control es imposible saber si la mejora se debe al programa o a la maduración natural o a otros eventos ocurridos entre pretest y postest (historia).' },
+  { q:'En un diseño factorial 2×3, ¿cuántas condiciones experimentales hay?', opts:['2','3','5','6'], ok:3, exp:'En un diseño factorial el número de condiciones es el producto de los niveles de cada factor: 2 × 3 = 6 condiciones.' },
+  { q:'¿Cuál de estos criterios de rigor cualitativo equivale a la «fiabilidad» cuantitativa?', opts:['Credibilidad','Transferibilidad','Dependencia','Confirmabilidad'], ok:2, exp:'La dependencia (o consistencia) es el criterio cualitativo equivalente a la fiabilidad: consistencia de los resultados si el estudio se replicara con participantes o contextos similares.' },
+  { q:'En un diseño A-B-A, si la conducta mejora solo en la fase B y empeora al volver a A, ¿qué se demuestra?', opts:['Una correlación entre conducta y tiempo','Causalidad: la intervención causa el cambio','Que el diseño tiene baja validez externa','Efectos de maduración'], ok:1, exp:'La replicación del cambio siguiendo la presencia/ausencia de la intervención es la lógica que permite inferir causalidad en los diseños de caso único.' },
+  { q:'¿Qué técnica de muestreo garantiza mejor la validez externa de una encuesta?', opts:['Muestreo intencional','Muestreo de bola de nieve','Muestreo aleatorio','Muestreo por conveniencia'], ok:2, exp:'El muestreo aleatorio garantiza que todos los miembros de la población tienen la misma probabilidad de ser seleccionados, lo que permite generalizar los resultados.' },
+  { q:'¿Qué diseño cualitativo es más adecuado para comprender la «experiencia vivida» de pacientes oncológicos?', opts:['Etnografía','Investigación-acción','Estudio fenomenológico','Estudio de casos'], ok:2, exp:'La fenomenología estudia la estructura de la experiencia vivida tal como aparece a la conciencia. Es el diseño más adecuado para capturar cómo los participantes viven subjetivamente un fenómeno.' },
+  { q:'Un investigador observa que los alumnos de matemáticas rinden mejor en el segundo semestre. Este cambio podría deberse simplemente a que han madurado. Esta amenaza se llama:', opts:['Historia','Maduración','Regresión a la media','Instrumentación'], ok:1, exp:'La maduración se refiere a los cambios que ocurren en los participantes con el paso del tiempo (crecimiento, aprendizaje, fatiga) independientemente de la variable independiente.' },
+  { q:'¿Qué ventaja principal tiene el diseño intrasujeto sobre el diseño entre grupos?', opts:['Mayor validez externa','Control de las diferencias individuales entre participantes','Elimina los efectos de orden','Mayor generalización'], ok:1, exp:'Al ser el mismo sujeto en todas las condiciones, las diferencias individuales quedan controladas automáticamente. Por eso el diseño intrasujeto tiene mayor potencia estadística con el mismo N.' },
+  { q:'¿Qué diferencia un estudio retrospectivo de uno prospectivo?', opts:['El retrospectivo manipula la VI; el prospectivo no','El retrospectivo parte del efecto para buscar la causa; el prospectivo parte de la causa para observar el efecto','El prospectivo tiene grupo control; el retrospectivo no','Son sinónimos'], ok:1, exp:'El retrospectivo parte del efecto ya ocurrido y mira hacia atrás buscando causas. El prospectivo parte de la exposición a un factor y sigue a los participantes hacia el futuro para ver qué efectos aparecen.' },
+  { q:'La investigación-acción se diferencia de otros diseños cualitativos principalmente en que:', opts:['Usa técnicas cuantitativas','Busca simultáneamente generar conocimiento y transformar la realidad','No incluye observación participante','Requiere asignación aleatoria'], ok:1, exp:'La característica definitoria es su doble objetivo: producir conocimiento Y transformar la situación, involucrando a los participantes como co-investigadores.' },
+  { q:'¿Qué es el efecto de arrastre (carry-over) en un diseño intrasujeto?', opts:['El efecto del orden de presentación','La influencia de una condición anterior sobre el rendimiento en la siguiente','La mejora general por práctica repetida','La fatiga acumulada'], ok:1, exp:'El efecto de arrastre ocurre cuando los efectos de una condición "se arrastran" afectando al rendimiento en condiciones posteriores. Por eso el diseño intrasujeto no siempre es viable.' },
+  { q:'¿Qué es la descripción densa en etnografía?', opts:['Una descripción muy larga y detallada','Una descripción que incluye el contexto y el significado para los participantes','Una descripción estadística de frecuencias de conducta','Una descripción basada en datos cuantitativos'], ok:1, exp:'Concepto de Geertz: descripción que va más allá del comportamiento observable para incluir el contexto, el significado y la intencionalidad que los actores sociales otorgan a sus acciones.' },
+  { q:'Miguel usa grupos ya formados (clase A y clase B) y aplica un método de estudio diferente a cada una. Mide el rendimiento antes y después. ¿Qué diseño es este?', opts:['Experimento verdadero entre grupos','Diseño de caso único','Diseño cuasi-experimental con grupos no equivalentes','Diseño ex post facto retrospectivo'], ok:2, exp:'Es cuasi-experimental: hay manipulación de la variable independiente (el método de estudio), pero los grupos no se han formado mediante asignación aleatoria (son clases ya existentes).' },
+];
+
+const GLOSSARY = [
+  { es:'Variable independiente', en:'Independent variable (IV)', def:'Variable que el investigador manipula deliberadamente.', cat:'Experimental', color:'#f472b6' },
+  { es:'Variable dependiente', en:'Dependent variable (DV)', def:'Variable que se mide para ver el efecto de la manipulación.', cat:'Experimental', color:'#f472b6' },
+  { es:'Diseño entre sujetos', en:'Between-subjects design', def:'Cada participante pertenece a una sola condición experimental.', cat:'Experimental', color:'#f472b6' },
+  { es:'Diseño intrasujeto', en:'Within-subjects design', def:'El mismo participante pasa por todas las condiciones.', cat:'Experimental', color:'#facc15' },
+  { es:'Contrabalanceo', en:'Counterbalancing', def:'Técnica para controlar efectos de orden presentando las condiciones en distintos órdenes.', cat:'Experimental', color:'#facc15' },
+  { es:'Efecto de arrastre', en:'Carry-over effect', def:'Influencia que una condición tiene sobre el rendimiento en condiciones posteriores.', cat:'Experimental', color:'#facc15' },
+  { es:'Efecto de orden', en:'Order effect', def:'Cambio en el rendimiento producido por el orden en que se presentan las condiciones.', cat:'Experimental', color:'#facc15' },
+  { es:'Cuadrado latino', en:'Latin square', def:'Diseño de contrabalanceo donde cada condición aparece igual número de veces en cada posición.', cat:'Experimental', color:'#facc15' },
+  { es:'Línea de base', en:'Baseline', def:'Fase de registro sin ninguna intervención, en diseños de caso único.', cat:'Caso único', color:'#c084fc' },
+  { es:'Validez interna', en:'Internal validity', def:'Grado en que los cambios en la VD pueden atribuirse realmente a la VI.', cat:'Validez', color:'#a5b4fc' },
+  { es:'Validez externa', en:'External validity', def:'Grado en que los resultados son generalizables a otros contextos y poblaciones.', cat:'Validez', color:'#a5b4fc' },
+  { es:'Validez ecológica', en:'Ecological validity', def:'Grado en que los resultados se pueden generalizar a situaciones de la vida real.', cat:'Validez', color:'#a5b4fc' },
+  { es:'Efecto del observador', en:'Hawthorne effect', def:'Los participantes cambian su conducta al saber que están siendo observados.', cat:'Amenazas', color:'#f87171' },
+  { es:'Efecto de maduración', en:'Maturation effect', def:'Cambios en los participantes con el tiempo, independientes de la variable independiente.', cat:'Amenazas', color:'#f87171' },
+  { es:'Historia', en:'History', def:'Eventos externos entre pretest y postest que pueden afectar a la variable dependiente.', cat:'Amenazas', color:'#f87171' },
+  { es:'Regresión a la media', en:'Regression to the mean', def:'Las puntuaciones extremas tienden a ser menos extremas en una segunda medición.', cat:'Amenazas', color:'#f87171' },
+  { es:'Aleatorización', en:'Randomization', def:'Asignación al azar a las condiciones, que garantiza la equivalencia inicial de los grupos.', cat:'Experimental', color:'#f472b6' },
+  { es:'Grupos no equivalentes', en:'Non-equivalent groups', def:'En diseños cuasi-experimentales, grupos no formados mediante asignación aleatoria.', cat:'Cuasi-experimental', color:'#4ade80' },
+  { es:'Saturación teórica', en:'Theoretical saturation', def:'Punto en que añadir nuevos datos no aporta información nueva. Criterio de cierre cualitativo.', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Triangulación', en:'Triangulation', def:'Uso de múltiples fuentes, métodos o investigadores para aumentar la credibilidad.', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Perspectiva émica', en:'Emic perspective', def:'Análisis del fenómeno usando las categorías de los propios participantes (desde dentro).', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Perspectiva ética', en:'Etic perspective', def:'Análisis del fenómeno usando categorías del investigador externo (desde fuera).', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Reducción fenomenológica', en:'Epoché / Phenomenological reduction', def:'Suspensión de los supuestos previos del investigador para aproximarse al fenómeno sin prejuicios.', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Credibilidad', en:'Credibility (≈ validez interna)', def:'Criterio cualitativo: grado en que los resultados reflejan la perspectiva de los participantes.', cat:'Rigor cualitativo', color:'#38bdf8' },
+  { es:'Transferibilidad', en:'Transferability (≈ validez externa)', def:'Posibilidad de aplicar los resultados a otros contextos similares.', cat:'Rigor cualitativo', color:'#38bdf8' },
+  { es:'Dependencia', en:'Dependability (≈ fiabilidad)', def:'Criterio cualitativo equivalente a la fiabilidad: consistencia de los resultados.', cat:'Rigor cualitativo', color:'#38bdf8' },
+  { es:'Diseño después del hecho', en:'Ex post facto design', def:'Se estudian variables que ya han ocurrido, sin posibilidad de manipulación.', cat:'No experimental', color:'#e879f9' },
+  { es:'Estudio retrospectivo', en:'Retrospective study', def:'Parte del efecto ya ocurrido y busca hacia atrás las posibles causas.', cat:'No experimental', color:'#e879f9' },
+  { es:'Estudio prospectivo', en:'Prospective study', def:'Parte de la exposición a un factor y sigue a los participantes para observar los efectos futuros.', cat:'No experimental', color:'#e879f9' },
+  { es:'Grupo de discusión', en:'Focus group', def:'Técnica cualitativa de recogida de datos basada en la discusión grupal moderada.', cat:'Cualitativo', color:'#38bdf8' },
+  { es:'Análisis Fenomenológico Interpretativo', en:'Interpretative Phenomenological Analysis (IPA)', def:'Método cualitativo que estudia cómo las personas dan sentido a sus experiencias vividas.', cat:'Cualitativo', color:'#38bdf8' },
+];
+
+const THREATS = {
+  internal: [
+    { name:'Historia', en:'History', def:'Eventos externos que ocurren entre pretest y postest y pueden afectar a la variable dependiente (una huelga, un cambio de ley...).', affects:['Sin grupo control','Cuasi-experimental'], color:'#f87171' },
+    { name:'Maduración', en:'Maturation', def:'Cambios en los participantes con el paso del tiempo (crecimiento, aprendizaje natural, fatiga) independientes de la variable independiente.', affects:['Estudios longitudinales','Sin grupo control'], color:'#f87171' },
+    { name:'Regresión a la media', en:'Regression to the mean', def:'Las puntuaciones extremas tienden a ser menos extremas en una segunda medición aunque no haya ninguna intervención.', affects:['Selección de grupos extremos'], color:'#fb923c' },
+    { name:'Instrumentación', en:'Instrumentation', def:'Cambios en el instrumento de medida o en los observadores entre pretest y postest que distorsionan los resultados.', affects:['Estudios longitudinales'], color:'#fb923c' },
+    { name:'Sesgo de selección', en:'Selection bias', def:'Diferencias previas entre grupos no debidas a la variable independiente que pueden explicar las diferencias en la variable dependiente.', affects:['Cuasi-experimental','Ex post facto'], color:'#f87171' },
+    { name:'Mortalidad experimental', en:'Attrition / Mortality', def:'Pérdida diferencial de participantes durante el estudio. Si los que abandonan lo hacen por razones sistemáticas, se sesgan los resultados.', affects:['Estudios longitudinales','Experimentales'], color:'#fb923c' },
+    { name:'Efecto de práctica', en:'Practice effect', def:'Mejora del rendimiento en la segunda condición por haber practicado la tarea en la primera. Amenaza al diseño intrasujeto.', affects:['Diseño intrasujeto'], color:'#facc15' },
+    { name:'Efecto del observador', en:'Hawthorne effect', def:'Los participantes modifican su conducta al saber que están siendo observados o que forman parte de un estudio.', affects:['Todos los diseños'], color:'#f87171' },
+  ],
+  external: [
+    { name:'Efecto de pretestado', en:'Pretest sensitization', def:'El pretest puede sensibilizar a los participantes, haciendo que respondan de forma distinta al tratamiento de como lo haría alguien sin pretest.', affects:['Diseños con pretest'], color:'#c084fc' },
+    { name:'Interacción selección-tratamiento', en:'Selection-treatment interaction', def:'Los resultados pueden no generalizarse porque la muestra tiene características especiales que la hacen especialmente susceptible al tratamiento.', affects:['Muestras no representativas'], color:'#c084fc' },
+    { name:'Reactividad a los procedimientos', en:'Reactive effects of experimental arrangements', def:'La artificialidad del laboratorio limita la generalización a situaciones reales.', affects:['Experimentos de laboratorio'], color:'#c084fc' },
+    { name:'Interferencia entre tratamientos', en:'Multiple-treatment interference', def:'En diseños intrasujeto o factoriales, la exposición a varias condiciones puede producir efectos que no ocurrirían con una sola condición.', affects:['Diseño intrasujeto','Diseño factorial'], color:'#a5b4fc' },
+  ]
+};
+
+const TREE = {
+  q:'¿Cuál es tu objetivo principal de investigación?',
+  opts:[
+    { icon:'🔍', label:'Describir o explorar un fenómeno (sin manipular nada)', next:{
+      q:'¿Qué perspectiva te interesa?',
+      opts:[
+        { icon:'📊', label:'Medir y cuantificar (frecuencias, actitudes, correlaciones)', next:{
+          q:'¿Qué tipo de datos necesitas?',
+          opts:[
+            { icon:'👁️', label:'Conducta observable en su contexto natural', res:{ color:'#5eead4', name:'Observación Sistemática', why:'Cuando quieres registrar conductas reales sin interferir. Define categorías, elige tu sistema de registro y sal al campo.', tema:'Tema 4' }},
+            { icon:'📋', label:'Opiniones, actitudes o prevalencia en una población', res:{ color:'#7dd3fc', name:'Encuesta / Cuestionario', why:'Para conocer características de una población de forma eficiente. Asegúrate de tener muestra representativa y escalas validadas.', tema:'Tema 5' }},
+            { icon:'🔗', label:'Relaciones entre variables ya existentes', res:{ color:'#e879f9', name:'Diseño después del hecho (ex post facto) correlacional', why:'Para estudiar relaciones entre variables que ya existen sin manipularlas. Recuerda: la correlación no implica causalidad.', tema:'Tema 11' }},
+          ]
+        }},
+        { icon:'🌿', label:'Comprender significados, experiencias o culturas', next:{
+          q:'¿Qué aspecto quieres comprender?',
+          opts:[
+            { icon:'🌍', label:'La cultura y las prácticas de un grupo social', res:{ color:'#38bdf8', name:'Etnografía', why:'Si quieres entender una cultura desde dentro necesitas inmersión prolongada y observación participante.', tema:'Tema 13' }},
+            { icon:'💭', label:'La experiencia vivida de un fenómeno concreto', res:{ color:'#38bdf8', name:'Estudio Fenomenológico', why:'Si tu pregunta es «¿cómo viven X las personas?», la fenomenología o el Análisis Fenomenológico Interpretativo son tu diseño.', tema:'Tema 13' }},
+            { icon:'📁', label:'En profundidad una persona, grupo o institución concreta', res:{ color:'#38bdf8', name:'Estudio de Casos', why:'Cuando el caso en sí mismo es lo interesante o cuando quieres ilustrar un fenómeno con un ejemplo rico. Triangula múltiples fuentes.', tema:'Tema 14' }},
+            { icon:'⚡', label:'Una realidad que quiero transformar junto a los participantes', res:{ color:'#38bdf8', name:'Investigación-Acción', why:'Si tu meta no es solo conocer sino cambiar una situación, trabaja en ciclos de acción-reflexión junto a los protagonistas.', tema:'Tema 14' }},
+          ]
+        }},
+      ]
+    }},
+    { icon:'⚗️', label:'Demostrar que X causa Y (establecer causalidad)', next:{
+      q:'¿Puedes asignar aleatoriamente a los participantes?',
+      opts:[
+        { icon:'✅', label:'Sí, tengo control total sobre la asignación', next:{
+          q:'¿Cuántos participantes y qué tipo de variable independiente?',
+          opts:[
+            { icon:'👥', label:'Varios grupos, cada uno en una sola condición', res:{ color:'#f472b6', name:'Experimento entre grupos distintos', why:'Diseño clásico: aleatoriza, manipula la variable independiente, mide la variable dependiente y compara.', tema:'Tema 6' }},
+            { icon:'🔄', label:'Los mismos sujetos pasan por todas las condiciones', res:{ color:'#facc15', name:'Experimento con el mismo grupo (intrasujeto)', why:'Más eficiente y controla diferencias individuales. Imprescindible: contrabalancea el orden de las condiciones.', tema:'Tema 7' }},
+            { icon:'🔢', label:'Quiero estudiar simultáneamente varias variables independientes', res:{ color:'#fb923c', name:'Diseño Factorial', why:'Cuando te preguntas si el efecto de una variable independiente depende del nivel de otra (interacción). Más complejo pero más realista.', tema:'Tema 8' }},
+            { icon:'👤', label:'Trabajo con un solo participante o muy pocos casos', res:{ color:'#c084fc', name:'Diseño de Caso Único (N=1)', why:'Perfecto en clínica o intervención individual. Usa la lógica A-B-A: línea de base → tratamiento → retirada → reaplicación.', tema:'Tema 9' }},
+          ]
+        }},
+        { icon:'❌', label:'No, los grupos ya están formados o no puedo aleatorizar', next:{
+          q:'¿Puedes aplicar una intervención (manipular la variable independiente)?',
+          opts:[
+            { icon:'🔬', label:'Sí, puedo aplicar la intervención aunque no pueda aleatorizar', res:{ color:'#4ade80', name:'Diseño Cuasi-experimental', why:'Ideal para evaluación de programas en contextos reales. Sin aleatorización la validez interna es menor, pero puedes mejorarla con pretest, grupo de comparación y series temporales.', tema:'Tema 10' }},
+            { icon:'🕰️', label:'No, la variable ya ocurrió y no puedo manipularla', res:{ color:'#e879f9', name:'Diseño Después del Hecho (ex post facto)', why:'Cuando estudias variables ya existentes (diagnósticos, sexo, nivel socioeconómico). Compara grupos naturales pero no puedes establecer causalidad.', tema:'Tema 11' }},
+          ]
+        }},
+      ]
+    }},
+  ]
+};
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+
+const TABS = ['mapa','arbol','tabla','comparador','flashcards','quiz','glosario','amenazas'];
+const visitedTabs = new Set();
+
+function goTab(id) {
+  document.querySelectorAll('.nav-item, .mob-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + id));
+  visitedTabs.add(id);
+  document.getElementById('sideProgress').textContent = visitedTabs.size + '/8 módulos';
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => goTab(b.dataset.tab)));
+
+// ═══════════════════════════════════════════════════════
+//  DESIGN CARDS
+// ═══════════════════════════════════════════════════════
+
+document.querySelectorAll('.dc').forEach(card => {
+  card.addEventListener('click', e => {
+    if (e.target.closest('.dc-body')) return;
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.dc').forEach(c => c.classList.remove('open'));
+    if (!isOpen) { card.classList.add('open'); setTimeout(() => card.scrollIntoView({behavior:'smooth',block:'nearest'}), 50); }
+  });
+});
+
+// ═══════════════════════════════════════════════════════
+//  TABLA
+// ═══════════════════════════════════════════════════════
+
+function bge(v) {
+  if (v === 'Sí' || v === 'Alta' || v === 'Sí (varias)') return `<span class="badge b-yes">${v}</span>`;
+  if (v === 'No' || v === 'Baja') return `<span class="badge b-no">${v}</span>`;
+  return `<span class="badge b-mid">${v}</span>`;
+}
+
+document.getElementById('tablaBody').innerHTML = DESIGNS.map(d => `
+  <tr>
+    <td><div class="c-dot-row"><div class="c-dot" style="background:${d.color}"></div>${d.name}</div></td>
+    <td style="font-family:'Geist Mono',monospace;font-size:10px;color:var(--muted)">${d.tema}</td>
+    <td>${bge(d.manVi)}</td><td>${bge(d.aleat)}</td>
+    <td>${bge(d.vi)}</td><td>${bge(d.ve)}</td>
+    <td>${bge(d.caus)}</td>
+    <td style="font-size:11px;color:${d.trad==='Cuantitativa'?'#facc15':'#38bdf8'}">${d.trad}</td>
+  </tr>`).join('');
+
+// ═══════════════════════════════════════════════════════
+//  COMPARADOR
+// ═══════════════════════════════════════════════════════
+
+function buildCompSel(selId, dispId, defaultIdx) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = DESIGNS.map((d,i) => `<option value="${i}">${d.name}</option>`).join('');
+  sel.value = defaultIdx;
+  renderComp(selId, dispId);
+  sel.addEventListener('change', () => renderComp(selId, dispId));
+}
+
+function renderComp(selId, dispId) {
+  const d = DESIGNS[document.getElementById(selId).value];
+  document.getElementById(dispId).innerHTML = `
+    <h3 style="color:${d.color}">${d.name}</h3>
+    <div class="comp-row"><span class="comp-rlbl">TEMA</span><span class="comp-rval">${d.tema}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">MANIPULA VI</span><span class="comp-rval">${d.manVi}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">ALEATORIZACIÓN</span><span class="comp-rval">${d.aleat}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">VALIDEZ INTERNA</span><span class="comp-rval">${d.vi}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">VALIDEZ EXTERNA</span><span class="comp-rval">${d.ve}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">ESTABLECE CAUSALIDAD</span><span class="comp-rval">${d.caus}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">TRADICIÓN</span><span class="comp-rval">${d.trad}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">ÚSALO CUANDO</span><span class="comp-rval" style="font-size:11px;line-height:1.5">${d.cuando}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">NO LO USES SI</span><span class="comp-rval" style="font-size:11px;line-height:1.5">${d.no}</span></div>
+    <div class="comp-row"><span class="comp-rlbl">PREGUNTA TÍPICA</span><span class="comp-rval" style="font-size:11px;font-style:italic;line-height:1.5">${d.pregunta}</span></div>`;
+}
+
+buildCompSel('compA','compDisplayA', 2);
+buildCompSel('compB','compDisplayB', 4);
+
+// ═══════════════════════════════════════════════════════
+//  FLASHCARDS + SWIPE
+// ═══════════════════════════════════════════════════════
+
+let fcFilter = 'all', fcCards = [...FLASHCARDS], fcIdx = 0, fcFlipped = false;
+
+const fcCard = document.getElementById('fcCard');
+const fcQ = document.getElementById('fcQ'), fcAns = document.getElementById('fcAns');
+const fcCatF = document.getElementById('fcCatF'), fcCatB = document.getElementById('fcCatB');
+const fcCtr = document.getElementById('fcCtr'), fcPFill = document.getElementById('fcPFill');
+const fcKnew = document.getElementById('fcKnew'), fcRep = document.getElementById('fcRep');
+
+function getCats() { return fcFilter==='all' ? [...FLASHCARDS] : FLASHCARDS.filter(c=>c.cat===fcFilter); }
+
+function renderFC() {
+  fcCards = getCats();
+  if (fcIdx >= fcCards.length) fcIdx = 0;
+  const c = fcCards[fcIdx];
+  fcFlipped = false;
+  fcCard.classList.remove('flip');
+  fcQ.textContent = c.q;
+  fcAns.innerHTML = c.a;
+  const label = {cuant:'Cuantitativo',cual:'Cualitativo',conceptos:'Concepto clave'}[c.cat]||c.cat;
+  fcCatF.style.color = fcCatB.style.color = c.color;
+  fcCatF.textContent = label + ' · Toca para revelar';
+  fcCatB.textContent = label + ' · Respuesta';
+  fcCtr.textContent = `${fcIdx+1}/${fcCards.length}`;
+  fcPFill.style.width = `${((fcIdx+1)/fcCards.length)*100}%`;
+  fcKnew.classList.remove('show'); fcRep.classList.remove('show');
+}
+
+fcCard.addEventListener('click', () => {
+  fcFlipped = !fcFlipped;
+  fcCard.classList.toggle('flip', fcFlipped);
+  if (fcFlipped) { fcKnew.classList.add('show'); fcRep.classList.add('show'); }
+});
+
+document.getElementById('fcPrev').addEventListener('click', () => { fcIdx=(fcIdx-1+fcCards.length)%fcCards.length; renderFC(); });
+document.getElementById('fcNext').addEventListener('click', () => { fcIdx=(fcIdx+1)%fcCards.length; renderFC(); });
+fcKnew.addEventListener('click', () => { fcIdx=(fcIdx+1)%fcCards.length; renderFC(); });
+fcRep.addEventListener('click',  () => { fcIdx=(fcIdx+1)%fcCards.length; renderFC(); });
+
+document.querySelectorAll('.fc-filter-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.fc-filter-btn').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); fcFilter=b.dataset.filter; fcIdx=0; renderFC();
+  });
+});
+
+// Swipe support
+let ts=0, tx=0;
+fcCard.addEventListener('touchstart', e=>{ts=e.touches[0].clientX;tx=0;},{passive:true});
+fcCard.addEventListener('touchmove',  e=>{tx=e.touches[0].clientX-ts;},{passive:true});
+fcCard.addEventListener('touchend',   ()=>{
+  if(Math.abs(tx)>40){ if(tx<0){fcIdx=(fcIdx+1)%fcCards.length;}else{fcIdx=(fcIdx-1+fcCards.length)%fcCards.length;} renderFC();}
+});
+
+renderFC();
+
+// ═══════════════════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════════════════
+
+let qList=[], qIdx=0, qOk=0, qFail=0, qLocked=false;
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+
+function startQuiz(){
+  qList=shuffle(QUIZ).slice(0,15); qIdx=0; qOk=0; qFail=0;
+  document.getElementById('qOk').textContent='0';
+  document.getElementById('qFail').textContent='0';
+  document.getElementById('quizArea').classList.add('on');
+  document.getElementById('quizRes').classList.remove('on');
+  document.getElementById('quizStartBtn').style.display='none';
+  renderQ();
+}
+
+function restartQuiz(){
+  document.getElementById('quizRes').classList.remove('on');
+  document.getElementById('quizArea').classList.remove('on');
+  document.getElementById('quizStartBtn').style.display='';
+}
+
+function renderQ(){
+  if(qIdx>=qList.length){showRes();return;}
+  const q=qList[qIdx]; qLocked=false;
+  document.getElementById('quizQN').textContent=`Pregunta ${qIdx+1}/${qList.length}`;
+  document.getElementById('quizQT').textContent=q.q;
+  document.getElementById('quizFB').className='quiz-fb';
+  document.getElementById('quizFB').innerHTML='';
+  document.getElementById('quizNxt').classList.remove('on');
+  const letters=['A','B','C','D'];
+  document.getElementById('quizOpts').innerHTML=q.opts.map((o,i)=>`
+    <button class="quiz-opt" onclick="answerQ(${i})" data-i="${i}">
+      <span class="opt-l">${letters[i]}</span><span>${o}</span>
+    </button>`).join('');
+}
+
+function answerQ(chosen){
+  if(qLocked)return; qLocked=true;
+  const q=qList[qIdx]; const ok=chosen===q.ok;
+  document.querySelectorAll('.quiz-opt').forEach((b,i)=>{
+    b.classList.add('locked');
+    if(i===q.ok) b.classList.add('ok');
+    else if(i===chosen&&!ok) b.classList.add('fail');
+  });
+  if(ok){qOk++;document.getElementById('qOk').textContent=qOk;}
+  else {qFail++;document.getElementById('qFail').textContent=qFail;}
+  const fb=document.getElementById('quizFB');
+  fb.className='quiz-fb on '+(ok?'ok':'fail');
+  fb.innerHTML=(ok?'✓ ¡Correcto!':'✗ Incorrecto')+`<span>${q.exp}</span>`;
+  document.getElementById('quizNxt').classList.add('on');
+}
+
+function showRes(){
+  document.getElementById('quizArea').classList.remove('on');
+  document.getElementById('quizRes').classList.add('on');
+  const pct=Math.round((qOk/qList.length)*100);
+  const nota=((qOk/qList.length)*10).toFixed(1);
+  const emoji=pct>=80?'🎉':pct>=60?'💪':'📚';
+  document.getElementById('resScore').textContent=emoji+' '+pct+'%';
+  document.getElementById('resLbl').textContent=`(${qOk} de ${qList.length} correctas)`;
+  document.getElementById('rb1').textContent=qOk;
+  document.getElementById('rb2').textContent=qFail;
+  document.getElementById('rb3').textContent=nota;
+}
+
+document.getElementById('quizStartBtn').addEventListener('click', startQuiz);
+document.getElementById('quizNxt').addEventListener('click',()=>{qIdx++;renderQ();});
+
+// ═══════════════════════════════════════════════════════
+//  ÁRBOL DE DECISIÓN
+// ═══════════════════════════════════════════════════════
+
+let tStack=[];
+
+function renderTree(node){
+  const bc=document.getElementById('treeBc');
+  const tc=document.getElementById('treeContent');
+  bc.innerHTML=tStack.map(s=>`<div class="crumb">${s.substring(0,38)}${s.length>38?'...':''}</div>`).join('');
+
+  if(node.res){
+    tc.innerHTML=`
+      <div class="tree-result-box show" style="--res-color:${node.res.color}">
+        <div class="res-tag">✓ Diseño recomendado · ${node.res.tema}</div>
+        <div class="res-name">${node.res.name}</div>
+        <div class="res-why">${node.res.why}</div>
+        <button class="tree-btn" onclick="treeBack()">← Cambiar respuesta</button>
+        <button class="tree-btn" onclick="treeReset()">↺ Empezar de nuevo</button>
+      </div>`;
+    return;
+  }
+
+  tc.innerHTML=`
+    <div class="tree-qbox">
+      <div class="tree-qlabel">Pregunta ${tStack.length+1}</div>
+      <div class="tree-qtext">${node.q}</div>
+    </div>
+    <div class="tree-opts">
+      ${node.opts.map((o,i)=>`
+        <button class="tree-opt" onclick="treeSelect(${i})">
+          <span class="tree-opt-icon">${o.icon}</span>
+          <span class="tree-opt-text">${o.label}</span>
+          <span class="tree-opt-arr">›</span>
+        </button>`).join('')}
+    </div>
+    ${tStack.length>0?'<button class="tree-btn" style="margin-top:16px" onclick="treeBack()">← Volver</button>':''}`;
+  tc._node=node;
+}
+
+function treeSelect(i){
+  const node=document.getElementById('treeContent')._node;
+  const opt=node.opts[i];
+  tStack.push(opt.label);
+  renderTree(opt.res?opt:opt.next);
+}
+
+function treeBack(){
+  if(!tStack.length)return;
+  tStack.pop();
+  let node=TREE;
+  for(const l of tStack){
+    const f=node.opts.find(o=>o.label===l);
+    if(f)node=f.res?f:f.next;
+  }
+  renderTree(node);
+}
+
+function treeReset(){tStack=[];renderTree(TREE);}
+
+renderTree(TREE);
+
+// ═══════════════════════════════════════════════════════
+//  GLOSARIO
+// ═══════════════════════════════════════════════════════
+
+function renderGloss(filter=''){
+  const f=filter.toLowerCase();
+  const items=GLOSSARY.filter(t=>t.es.toLowerCase().includes(f)||t.en.toLowerCase().includes(f)||t.def.toLowerCase().includes(f));
+  document.getElementById('glossGrid').innerHTML=items.map(t=>`
+    <div class="gloss-card">
+      <div class="gloss-term">${t.es}<span class="gloss-en">${t.en}</span></div>
+      <div class="gloss-def">${t.def}</div>
+      <span class="gloss-tag" style="background:${t.color}18;border:1px solid ${t.color}35;color:${t.color}">${t.cat}</span>
+    </div>`).join('');
+}
+
+document.getElementById('glossSearch').addEventListener('input', e=>renderGloss(e.target.value));
+renderGloss();
+
+// ═══════════════════════════════════════════════════════
+//  AMENAZAS
+// ═══════════════════════════════════════════════════════
+
+function renderThreat(arr, elId){
+  document.getElementById(elId).innerHTML=arr.map(t=>`
+    <div class="threat-card" style="--tc:${t.color}">
+      <div class="threat-name">${t.name} <span class="threat-en">${t.en}</span></div>
+      <div class="threat-def">${t.def}</div>
+      <div class="threat-affects">Afecta a: ${t.affects.map(a=>`<span>${a}</span>`).join('')}</div>
+    </div>`).join('');
+}
+
+renderThreat(THREATS.internal,'threatInt');
+renderThreat(THREATS.external,'threatExt');
+
+// Init
+visitedTabs.add('mapa');
+document.getElementById('sideProgress').textContent='1/8 módulos';
+</script>
+</body>
+</html>
